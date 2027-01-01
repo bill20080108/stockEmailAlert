@@ -43,6 +43,23 @@ class AlertTests(unittest.TestCase):
         self.assertIn("+12.34%", body)
 
     @patch("stock_alert.__main__.completed_session", return_value=DAY)
+    def test_top_ten_report(self, calendar):
+        provider, notifier = Mock(), Mock()
+        provider.name = "Test provider"
+        provider.get_gainers.return_value = [
+            parse_quote(dict(RAW, symbol=f"TEST{i}", regularMarketChangePercent=20-i),
+                        DAY, ["NMS"])
+            for i in range(1, 11)
+        ]
+        self.assertTrue(run(NOW, {"limit": 10}, provider, notifier, False))
+        provider.get_gainers.assert_called_once_with(DAY, 10)
+        notifier.send.assert_called_once()
+        subject, body = notifier.send.call_args.args
+        self.assertIn("Top 10 Gainers", subject)
+        self.assertIn("10. TEST10", body)
+        self.assertNotIn("Only ", body)
+
+    @patch("stock_alert.__main__.completed_session", return_value=DAY)
     def test_empty_result_fails(self, calendar):
         provider, notifier = Mock(), Mock()
         provider.get_gainers.return_value = []
