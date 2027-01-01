@@ -1,0 +1,46 @@
+name: One-time email test (2026-12-31)
+on:
+  push:
+    branches: ['test/email-2027-01-01']
+    paths: ['.github/workflows/one-time-email-test.yml']
+permissions:
+  contents: read
+jobs:
+  test-email:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Send one test email for December 31, 2026
+        env:
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || '465' }}
+          SMTP_SECURITY: ${{ vars.SMTP_SECURITY || 'ssl' }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: |
+          python - <<'PY'
+          from datetime import date
+          import tomllib
+          from stock_alert.providers import build_provider
+          from stock_alert.notifiers import EmailNotifier
+          from stock_alert.__main__ import format_report
+          with open("config.toml", "rb") as f:
+              cfg = tomllib.load(f)["alert"]
+          day = date(2026, 12, 31)
+          provider = build_provider(cfg["provider"], cfg["exchanges"])
+          quotes = provider.get_gainers(day, cfg["limit"])
+          if len(quotes) != cfg["limit"]:
+              raise RuntimeError("Not enough valid quotes for requested trading date; no email sent")
+          subject, body = format_report(day, quotes, provider.name, cfg["limit"])
+          print("Verified five quotes for requested session.")
+          EmailNotifier().send("[TEST] " + subject, body)
+          print("Test email accepted by SMTP server.")
+          PY
