@@ -1,0 +1,35 @@
+name: Create v1.0.0 baseline tag (one time)
+
+on:
+  push:
+    branches: ['maintenance/create-v1.0.0-tag']
+    paths: ['.github/workflows/create-baseline-tag.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '831d0e325ab17b446fe32b2a9ed1942ac7ec52fe'
+          fetch-depth: 0
+      - name: Create immutable baseline tag
+        run: |
+          set -euo pipefail
+          target=831d0e325ab17b446fe32b2a9ed1942ac7ec52fe
+          existing=$(git ls-remote --refs origin refs/tags/v1.0.0 | cut -f1)
+          if [ -n "$existing" ]; then
+            if [ "$existing" = "$target" ]; then
+              echo "Tag already exists at expected commit."
+              exit 0
+            fi
+            echo "Tag already exists at a different object; refusing to change it."
+            exit 1
+          fi
+          git tag v1.0.0 "$target"
+          git push origin refs/tags/v1.0.0
+          echo "Created v1.0.0 at $target"
