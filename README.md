@@ -53,7 +53,7 @@ Create repository **secrets**:
 
 For Gmail, if your account supports app passwords, enable 2-Step Verification and generate an app password in your Google Account. Other providers can use their SMTP host, port, and credential; for STARTTLS typically use port 587 and set SMTP_SECURITY=starttls. Never commit credentials.
 
-Go to **Actions → Daily stock gainers email → Run workflow**. Leave send_email unchecked to preview (no email); check it when ready to send. On a market holiday, weekend or before the close the job skips even when manually triggered.
+Go to **Actions → Daily stock gainers email → Run workflow**. Leave send_email unchecked to validate the data fetch (only the number of quotes is logged; no email); check it when ready to send. On a market holiday, weekend or before the close the job skips even when manually triggered.
 
 Scheduled runs attempt email delivery, so configure credentials first. GitHub Actions may be delayed or occasionally drop scheduled runs, especially at the top of the hour. On public repositories GitHub may disable scheduled workflows after 60 days without repository activity; re-enable the workflow if needed. Re-running a successful delivery may send a duplicate email.
 
@@ -74,6 +74,6 @@ To send locally, set the SMTP environment variables above and run `python -m sto
 
 ## Data limitations
 
-Yahoo Finance's API access through yfinance is unofficial and may change, be rate-limited, omit securities, or return delayed prices. It is intended for personal use; review Yahoo and vendor terms before distributing data or using commercially. The application sends data privately and does not persist quotes in the public GitHub repository, but manual dry-run logs in a public repository may be public; avoid dry runs on public GitHub if the data may not be shared. A successful unit test is not proof of live data availability. Verify the first market-day result and delivery.
+Yahoo Finance's API access through yfinance is unofficial and may change, be rate-limited, omit securities, or return delayed prices. It is intended for personal use; review Yahoo and vendor terms before distributing data or using commercially. The application sends data privately and does not persist quotes in the public GitHub repository, and GitHub dry-run logs show only the number of valid quotes, not the quote data. A successful unit test is not proof of live data availability. Verify the first market-day result and delivery.
 
 References: [yfinance screening documentation](https://ranaroussi.github.io/yfinance/reference/api/yfinance.screen.html), [GitHub scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).

@@ -1,0 +1,5 @@
+[alert]
+provider = "yahoo"
+limit = 5
+# NYSE, NASDAQ (three tiers), NYSE American, Cboe BZX
+exchanges = ["NYQ", "NMS", "NGM", "NCM", "ASE", "BTS"]
