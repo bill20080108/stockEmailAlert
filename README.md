@@ -1,6 +1,6 @@
 # Daily US Stock Gainers Alert
 
-A small Python application that sends the top five US equity gainers by email after the regular trading session.
+A small Python application that sends the top ten US equity gainers by email after the regular trading session.
 
 ## Behavior
 
